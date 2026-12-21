@@ -4,7 +4,7 @@ Veri Tabanı Yönetim Sistemleri dersi final projesi. Bir online satış mağaza
 
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-Express-CC2927)
 ![C#](https://img.shields.io/badge/C%23-Windows%20Forms-239120)
-![Entity Framework](https://img.shields.io/badge/Entity%20Framework-Database%20First-512BD4)
+![ADO.NET](https://img.shields.io/badge/ADO.NET-SqlConnection-512BD4)
 
 ## 🖥️ Ekran Görüntüleri
 
@@ -21,6 +21,8 @@ Veri Tabanı Yönetim Sistemleri dersi final projesi. Bir online satış mağaza
 - Birbiriyle ilişkili 12 tablo
 - Her tablo için 4 stored procedure ile CRUD işlemleri (Ekle, Listele, Güncelle, Sil)
 - Uygulama tüm işlemleri **sadece stored procedure** ile yapar, kodda SQL sorgusu yoktur
+- Veritabanı bağlantısı ADO.NET ile kurulur (`SqlConnection`, `SqlCommand`, `SqlDataAdapter`); bağlantı cümlesi `App.config` dosyasından okunur
+- Uygulama BAĞLAN ekranıyla açılır; bağlantı kontrol edildikten sonra ana sayfaya geçilir
 - Stok düşme, kritik stok ve fiyat değişikliği trigger'ları
 - E-posta, sipariş tarihi ve ürün adı üzerinde index
 - Rapor view'ları (en pahalı ürün, en çok satılan ürün vb.)
@@ -62,7 +64,7 @@ Veri Tabanı Yönetim Sistemleri dersi final projesi. Bir online satış mağaza
    5. `view.sql`
    6. `crud.storedprocedure.sql`
 2. `OnlineSatisOtomasyon` klasöründeki projeyi Visual Studio ile açın.
-3. Sunucu adınız farklıysa `App.config` içindeki `data source=.` kısmını değiştirin.
+3. Sunucu adınız farklıysa `App.config` içindeki `OnlineSatisConnectionString` bağlantısında `Data Source=.` kısmını değiştirin (örneğin `.\SQLEXPRESS`).
 4. **F5** ile çalıştırın.
 
 `sorgular.sql` dosyası, view'ların düz select sorgusu hallerini içerir.

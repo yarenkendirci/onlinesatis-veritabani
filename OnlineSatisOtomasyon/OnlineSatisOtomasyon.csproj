@@ -33,13 +33,10 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="EntityFramework, Version=5.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
-      <HintPath>packages\EntityFramework.5.0.0\lib\net45\EntityFramework.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
-    <Reference Include="System.Data.Entity" />
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
     <Reference Include="System.Xml.Linq" />
@@ -53,12 +50,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="adresler.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
+    <Compile Include="baglan.cs">
+      <SubType>Form</SubType>
     </Compile>
-    <Compile Include="calisanlar.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
+    <Compile Include="baglan.Designer.cs">
+      <DependentUpon>baglan.cs</DependentUpon>
     </Compile>
+    <Compile Include="Db.cs" />
     <Compile Include="AnaSayfa.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -68,263 +66,8 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
-    <Compile Include="kargofirmalari.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="kategoriler.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="markalar.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="musteriler.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="odemeler.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="OnlineSatisModel.Context.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>OnlineSatisModel.Context.tt</DependentUpon>
-    </Compile>
-    <Compile Include="OnlineSatisModel.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="OnlineSatisModel.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
-      <DependentUpon>OnlineSatisModel.edmx</DependentUpon>
-    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="siparisdetay.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="siparisler.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Adresler_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_AdresListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Calisanlar_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_CalisanListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_EnCokSatilanUrun_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_EnCokUrunAlanMusteri_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_EnPahaliUrun_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_EnUcuzUrun_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_helpdiagramdefinition_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_helpdiagrams_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_KargoFirmalari_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_KargoListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Kategoriler_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_KategoriListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_KategoriSatis_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Markalar_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_MarkaListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Meta_BaglantiKontrol_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Meta_ProsedurParametreleri_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Meta_StoredProcedureListesi_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Musteriler_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_MusteriListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Odemeler_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_OdemeListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_AylikSatisRaporu_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_KategoriSatisOzet_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_KritikStok_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_MarkaSatisOzet_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_MusteriSiparisOzet_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_SiparisDetay_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_SiparisOzet_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_TedarikciOzet_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_UrunSatisPerformansi_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Rapor_UrunStokDurumu_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_SiparisDetayListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_SiparisDetay_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Siparisler_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_SiparisListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_StokLogListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_StokLog_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Tedarikciler_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_TedarikciListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_Urunler_Listele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sp_UrunListele_Result.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="stoklog.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="sysdiagrams.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="tedarikciler.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="urunler.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_AdreslerListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_AylikSatisRaporu.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_CalisanlarListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_EnCokSatilanUrun.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_EnCokUrunAlanMusteri.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_EnPahaliUrun.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_EnUcuzUrun.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_KargoFirmalariListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_KategorilerListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_KategoriSatis.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_KategoriSatisOzet.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_KritikStok.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_MarkalarListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_MarkaSatisOzet.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_MusterilerListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_MusteriSiparisOzet.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_OdemelerListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_SiparisDetayListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_SiparislerListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_SonSiparisler.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_StokLogListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_TedarikcilerListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_TedarikciPerformans.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_UrunlerListe.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
-    <Compile Include="vw_UrunSatisPerformansi.cs">
-      <DependentUpon>OnlineSatisModel.tt</DependentUpon>
-    </Compile>
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
@@ -337,13 +80,6 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <EntityDeploy Include="OnlineSatisModel.edmx">
-      <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>OnlineSatisModel.Designer.cs</LastGenOutput>
-    </EntityDeploy>
-    <None Include="OnlineSatisModel.edmx.diagram">
-      <DependentUpon>OnlineSatisModel.edmx</DependentUpon>
-    </None>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
@@ -357,21 +93,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <Content Include="OnlineSatisModel.Context.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <LastGenOutput>OnlineSatisModel.Context.cs</LastGenOutput>
-      <DependentUpon>OnlineSatisModel.edmx</DependentUpon>
-    </Content>
-    <Content Include="OnlineSatisModel.tt">
-      <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>OnlineSatisModel.edmx</DependentUpon>
-      <LastGenOutput>OnlineSatisModel.cs</LastGenOutput>
-    </Content>
-  </ItemGroup>
-  <ItemGroup>
-    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

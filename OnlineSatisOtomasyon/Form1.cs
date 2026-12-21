@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
+using System.Data;
 using System.Drawing;
 using System.Globalization;
 using System.Linq;
-using System.Reflection;
 using System.Windows.Forms;
 
 namespace OnlineSatisOtomasyon
@@ -15,9 +14,55 @@ namespace OnlineSatisOtomasyon
         private readonly List<Control> kutular = new List<Control>();
 
         // Tablodaki tüm satırlar; arama bunların içinden süzer
-        private List<object> tumSatirlar = new List<object>();
+        private DataTable tumSatirlar = new DataTable();
         private readonly TextBox txtAra = new TextBox();
         private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+
+        // Bir alanın (stored procedure parametresinin) adı ve tipi
+        private class Alan
+        {
+            public string Ad;
+            public Type Tip;
+            public Alan(string ad, Type tip) { Ad = ad; Tip = tip; }
+        }
+
+        // Her tablonun Güncelle procedure'ündeki parametreler, sırasıyla.
+        // İlk alan tablonun ID'sidir. Ekle procedure'ü ID hariç aynı parametreleri,
+        // Sil procedure'ü sadece ID'yi alır. Adlar crud.storedprocedure.sql ile birebir aynıdır.
+        private static readonly Dictionary<string, Alan[]> Alanlar = new Dictionary<string, Alan[]>
+        {
+            { "Kategori", new[] { new Alan("KategoriID", typeof(int)), new Alan("KategoriAdi", typeof(string)) } },
+            { "Marka", new[] { new Alan("MarkaID", typeof(int)), new Alan("MarkaAdi", typeof(string)) } },
+            { "Tedarikci", new[] { new Alan("TedarikciID", typeof(int)), new Alan("FirmaAdi", typeof(string)),
+                new Alan("Telefon", typeof(string)), new Alan("Email", typeof(string)) } },
+            { "Musteri", new[] { new Alan("MusteriID", typeof(int)), new Alan("Ad", typeof(string)),
+                new Alan("Soyad", typeof(string)), new Alan("Email", typeof(string)), new Alan("Telefon", typeof(string)) } },
+            { "Urun", new[] { new Alan("UrunID", typeof(int)), new Alan("UrunAdi", typeof(string)),
+                new Alan("Fiyat", typeof(decimal)), new Alan("Stok", typeof(int)), new Alan("KategoriID", typeof(int)),
+                new Alan("MarkaID", typeof(int)), new Alan("TedarikciID", typeof(int)) } },
+            { "Adres", new[] { new Alan("AdresID", typeof(int)), new Alan("MusteriID", typeof(int)),
+                new Alan("Sehir", typeof(string)), new Alan("Ilce", typeof(string)), new Alan("AcikAdres", typeof(string)) } },
+            { "Calisan", new[] { new Alan("CalisanID", typeof(int)), new Alan("Ad", typeof(string)),
+                new Alan("Soyad", typeof(string)), new Alan("Gorev", typeof(string)), new Alan("IseGirisTarihi", typeof(DateTime)) } },
+            { "Kargo", new[] { new Alan("KargoID", typeof(int)), new Alan("FirmaAdi", typeof(string)),
+                new Alan("Ucret", typeof(decimal)) } },
+            { "Siparis", new[] { new Alan("SiparisID", typeof(int)), new Alan("MusteriID", typeof(int)),
+                new Alan("CalisanID", typeof(int)), new Alan("AdresID", typeof(int)), new Alan("KargoID", typeof(int)),
+                new Alan("Tarih", typeof(DateTime)), new Alan("Durum", typeof(string)) } },
+            { "SiparisDetay", new[] { new Alan("DetayID", typeof(int)), new Alan("SiparisID", typeof(int)),
+                new Alan("UrunID", typeof(int)), new Alan("Adet", typeof(int)), new Alan("BirimFiyat", typeof(decimal)) } },
+            { "Odeme", new[] { new Alan("OdemeID", typeof(int)), new Alan("SiparisID", typeof(int)),
+                new Alan("OdemeTuru", typeof(string)), new Alan("Tutar", typeof(decimal)), new Alan("OdemeTarihi", typeof(DateTime)) } },
+            { "StokLog", new[] { new Alan("LogID", typeof(int)), new Alan("UrunID", typeof(int)),
+                new Alan("Islem", typeof(string)), new Alan("EskiDeger", typeof(decimal)), new Alan("YeniDeger", typeof(decimal)),
+                new Alan("LogTarihi", typeof(DateTime)) } }
+        };
+
+        // Seçili tablonun alanları
+        private Alan[] SeciliAlanlar
+        {
+            get { return Alanlar[cboTablo.Text]; }
+        }
 
         // Bir ID'nin hangi tablodan seçileceği ve listede hangi alanların görüneceği
         private static readonly Dictionary<string, string[]> Baglantilar =
@@ -223,7 +268,7 @@ namespace OnlineSatisOtomasyon
             foreach (DataGridViewRow satir in dgvVeriler.Rows)
             {
                 object stok = satir.Cells["Stok"].Value;
-                if (stok != null && Convert.ToInt32(stok) < 10)
+                if (stok != null && stok != DBNull.Value && Convert.ToInt32(stok) < 10)
                 {
                     satir.DefaultCellStyle.BackColor = Color.FromArgb(253, 226, 226);
                     satir.DefaultCellStyle.ForeColor = Color.FromArgb(160, 20, 30);
@@ -242,10 +287,19 @@ namespace OnlineSatisOtomasyon
                 return;
             }
 
-            dgvVeriler.DataSource = tumSatirlar
-                .Where(satir => satir.GetType().GetProperties()
-                    .Any(p => Convert.ToString(p.GetValue(satir, null)).ToLower(Tr).Contains(ara)))
-                .ToList();
+            DataTable sonuc = tumSatirlar.Clone();
+            foreach (DataRow satir in tumSatirlar.Rows)
+            {
+                foreach (object hucre in satir.ItemArray)
+                {
+                    if (Convert.ToString(hucre).ToLower(Tr).Contains(ara))
+                    {
+                        sonuc.ImportRow(satir);
+                        break;
+                    }
+                }
+            }
+            dgvVeriler.DataSource = sonuc;
         }
 
         // Bağlantılı tablodan açılır liste oluşturur (örn. Kategori No yerine kategori adları)
@@ -254,7 +308,6 @@ namespace OnlineSatisOtomasyon
             string[] bilgi;
             if (!Baglantilar.TryGetValue(idAdi, out bilgi)) return null;
 
-            var flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase;
             var cbo = new ComboBox
             {
                 Width = 200,
@@ -265,23 +318,19 @@ namespace OnlineSatisOtomasyon
 
             try
             {
-                using (var db = new OnlineSatisEntities())
+                DataTable dt = Db.Tablo("sp_" + bilgi[0] + "Listele");
+                foreach (DataRow satir in dt.Rows)
                 {
-                    var sonuc = (IEnumerable)Prosedur("sp_" + bilgi[0] + "Listele").Invoke(db, null);
-                    foreach (object satir in sonuc)
+                    var yazilar = bilgi.Skip(1).Select(alan =>
                     {
-                        Type tip = satir.GetType();
-                        var yazilar = bilgi.Skip(1).Select(alan =>
-                        {
-                            object d = tip.GetProperty(alan, flags).GetValue(satir, null);
-                            return d is DateTime ? ((DateTime)d).ToString("dd.MM.yyyy") : Convert.ToString(d);
-                        });
-                        cbo.Items.Add(new Secenek
-                        {
-                            Id = Convert.ToInt32(tip.GetProperty(idAdi, flags).GetValue(satir, null)),
-                            Yazi = string.Join(" - ", yazilar)
-                        });
-                    }
+                        object d = satir[alan];
+                        return d is DateTime ? ((DateTime)d).ToString("dd.MM.yyyy") : Convert.ToString(d);
+                    });
+                    cbo.Items.Add(new Secenek
+                    {
+                        Id = Convert.ToInt32(satir[idAdi]),
+                        Yazi = string.Join(" - ", yazilar)
+                    });
                 }
             }
             catch
@@ -307,6 +356,7 @@ namespace OnlineSatisOtomasyon
         private static void KutuyaYaz(Control kutu, object deger)
         {
             var cbo = kutu as ComboBox;
+            if (deger == DBNull.Value) deger = null;
             if (cbo == null)
             {
                 kutu.Text = Convert.ToString(deger);
@@ -316,20 +366,10 @@ namespace OnlineSatisOtomasyon
                 .FirstOrDefault(s => deger != null && s.Id == Convert.ToInt32(deger));
         }
 
-        // Modeldeki stored procedure metodunu adıyla bulur
-        private MethodInfo Prosedur(string ad)
-        {
-            return typeof(OnlineSatisEntities).GetMethod(ad);
-        }
-
         // Sonuç döndüren bir stored procedure'ü çalıştırıp tabloda gösterir
         private void Goster(string prosedurAdi)
         {
-            using (var db = new OnlineSatisEntities())
-            {
-                var sonuc = (IEnumerable)Prosedur(prosedurAdi).Invoke(db, null);
-                tumSatirlar = sonuc.Cast<object>().ToList();
-            }
+            tumSatirlar = Db.Tablo(prosedurAdi);
             Suz();
         }
 
@@ -347,11 +387,11 @@ namespace OnlineSatisOtomasyon
             pnlAlanlar.RowStyles.Clear();
             pnlAlanlar.RowCount = 0;
 
-            foreach (var p in Prosedur("sp_" + cboTablo.Text + "Guncelle").GetParameters())
+            foreach (Alan alan in SeciliAlanlar)
             {
-                var etiket = new Label { Text = TurkceAd(p.Name), AutoSize = true, Anchor = AnchorStyles.Left };
+                var etiket = new Label { Text = TurkceAd(alan.Ad), AutoSize = true, Anchor = AnchorStyles.Left };
                 // İlk kutu (kendi ID'si) hariç, bağlantılı ID'ler açılır liste olur
-                Control kutu = kutular.Count == 0 ? null : SecimKutusu(p.Name);
+                Control kutu = kutular.Count == 0 ? null : SecimKutusu(alan.Ad);
                 if (kutu == null)
                 {
                     kutu = new TextBox
@@ -378,26 +418,25 @@ namespace OnlineSatisOtomasyon
             Calistir(Listele);
         }
 
-        // Kutudaki yazıyı parametrenin tipine (sayı, tarih, yazı) çevirir
-        private object Deger(string yazi, ParameterInfo p)
+        // Kutudaki yazıyı alanın tipine (sayı, tarih, yazı) çevirir
+        private static object Deger(string yazi, Type tip)
         {
             if (string.IsNullOrWhiteSpace(yazi)) return null;
-            Type tip = Nullable.GetUnderlyingType(p.ParameterType) ?? p.ParameterType;
             return Convert.ChangeType(yazi.Trim(), tip);
         }
 
-        // Ekle, Güncelle ve Sil için ortak metot
-        private void Uygula(string islem, List<Control> kullanilacak)
+        // Ekle, Güncelle ve Sil için ortak metot.
+        // Alanlar ve kutular aynı sırada; her biri "@Ad", değer çifti olarak gönderilir.
+        private void Uygula(string islem, Alan[] alanlar, List<Control> kullanilacak)
         {
-            MethodInfo metot = Prosedur("sp_" + cboTablo.Text + islem);
-            object[] degerler = metot.GetParameters()
-                .Select((p, i) => Deger(KutuDegeri(kullanilacak[i]), p))
-                .ToArray();
-
-            using (var db = new OnlineSatisEntities())
+            var parametreler = new List<object>();
+            for (int i = 0; i < alanlar.Length; i++)
             {
-                metot.Invoke(db, degerler);
+                parametreler.Add("@" + alanlar[i].Ad);
+                parametreler.Add(Deger(KutuDegeri(kullanilacak[i]), alanlar[i].Tip));
             }
+
+            Db.Calistir("sp_" + cboTablo.Text + islem, parametreler.ToArray());
 
             Listele();
         }
@@ -423,7 +462,7 @@ namespace OnlineSatisOtomasyon
         private void btnEkle_Click(object sender, EventArgs e)
         {
             // Ekle procedure'ünde ID yok, o yüzden ilk kutu atlanır
-            Calistir(() => Uygula("Ekle", kutular.Skip(1).ToList()));
+            Calistir(() => Uygula("Ekle", SeciliAlanlar.Skip(1).ToArray(), kutular.Skip(1).ToList()));
         }
 
         private void btnGuncelle_Click(object sender, EventArgs e)
@@ -433,7 +472,7 @@ namespace OnlineSatisOtomasyon
                 MessageBox.Show("Önce tablodan bir satır seçin.");
                 return;
             }
-            Calistir(() => Uygula("Guncelle", kutular));
+            Calistir(() => Uygula("Guncelle", SeciliAlanlar, kutular));
         }
 
         private void btnSil_Click(object sender, EventArgs e)
@@ -445,7 +484,7 @@ namespace OnlineSatisOtomasyon
             }
             if (MessageBox.Show("Seçili kayıt silinsin mi?", "Onay", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
-                Calistir(() => Uygula("Sil", kutular));
+                Calistir(() => Uygula("Sil", SeciliAlanlar.Take(1).ToArray(), kutular.Take(1).ToList()));
             }
         }
 
@@ -464,13 +503,13 @@ namespace OnlineSatisOtomasyon
         {
             if (e.RowIndex < 0) return;
 
-            var parametreler = Prosedur("sp_" + cboTablo.Text + "Guncelle").GetParameters();
+            Alan[] alanlar = SeciliAlanlar;
             // Rapor gösteriliyorsa (ID sütunu yoksa) kutulara dokunma
-            if (!dgvVeriler.Columns.Contains(parametreler[0].Name)) return;
+            if (!dgvVeriler.Columns.Contains(alanlar[0].Ad)) return;
 
-            for (int i = 0; i < parametreler.Length; i++)
+            for (int i = 0; i < alanlar.Length; i++)
             {
-                object deger = dgvVeriler.Rows[e.RowIndex].Cells[parametreler[i].Name].Value;
+                object deger = dgvVeriler.Rows[e.RowIndex].Cells[alanlar[i].Ad].Value;
                 KutuyaYaz(kutular[i], deger);
             }
         }
