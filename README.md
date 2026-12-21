@@ -8,9 +8,35 @@ Veri Tabanı Yönetim Sistemleri dersi final projesi. Bir online satış mağaza
 
 ## 🖥️ Ekran Görüntüleri
 
-| Ana sayfa | Tablo ekranı |
-|---|---|
-| ![Ana sayfa](anasayfa.png) | ![Tablo ekranı](tablo.png) |
+### 1. Bağlantı ekranı
+Uygulama bu ekranla açılır. **BAĞLAN** butonuna basılınca SQL Server bağlantısı açılır, `State == Open` kontrol edilir, bilgi mesajı gösterilir ve 1 saniye sonra ana sayfaya geçilir.
+
+![Bağlantı ekranı](baglan.png)
+
+### 2. Ana sayfa (yönetim paneli)
+Bugünkü, aylık ve toplam ciro, en iyi müşteri ve kritik stok kartları; aylık satış, en çok satılan ürünler ve en iyi müşteriler grafikleri; son siparişler ve kritik stoktaki ürünler. Sol menüden tüm tablolara ulaşılır. Kartlara tıklayınca ilgili tablo açılır.
+
+![Ana sayfa](anasayfa.png)
+
+### 3. Ürünler
+Tablodan bir satıra tıklayınca bilgiler soldaki kutulara dolar; **Ekle, Güncelle, Sil** butonları ilgili stored procedure'leri çalıştırır. Kategori, marka ve tedarikçi numara yerine açılır listeden adıyla seçilir. Stoğu 10'un altına düşen ürünler kırmızı gösterilir.
+
+![Ürünler](tablo.png)
+
+### 4. Müşteriler
+Üstteki **Ara** kutusuna yazdıkça tablo anında süzülür.
+
+![Müşteriler](musteriler.png)
+
+### 5. Siparişler
+Müşteri, çalışan, adres ve kargo firması açılır listeden seçilir.
+
+![Siparişler](siparisler.png)
+
+### 6. Raporlar
+Rapor listesinden seçilen view, stored procedure aracılığıyla gösterilir (örnekte kategori bazında satış).
+
+![Raporlar](raporlar.png)
 
 ## 📊 Veri Tabanı Diyagramı
 
@@ -29,6 +55,7 @@ Veri Tabanı Yönetim Sistemleri dersi final projesi. Bir online satış mağaza
 - Bağlantılı alanlar için açılır listeler (örneğin kategori numarası yerine kategori adı seçilir)
 - Stoğu 10'un altındaki ürünler kırmızı gösterilir
 - Tablolarda anlık arama
+- Grafikli yönetim paneli (ciro kartları, aylık satış, en çok satılan ürünler, en iyi müşteriler)
 
 ## 🗂️ Tablolar
 
