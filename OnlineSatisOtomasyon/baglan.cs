@@ -1,5 +1,7 @@
 ﻿using System;
-using System.Threading.Tasks;
+using System.Data;
+using System.Data.SqlClient;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace OnlineSatisOtomasyon
@@ -11,27 +13,29 @@ namespace OnlineSatisOtomasyon
             InitializeComponent();
         }
 
-        private async void btnBaglan_Click(object sender, EventArgs e)
+        private void btnBaglan_Click(object sender, EventArgs e)
         {
             try
             {
-                if (Db.BaglantiAcik())
+                using (SqlConnection connection = new SqlConnection(Db.BaglantiCumlesi))
                 {
-                    btnBaglan.Enabled = false;
-                    lblDurum.Text = "Bağlantı AÇIK, 1 saniye sonra yönlendirileceksiniz";
-
-                    await Task.Delay(1000);
-
-                    AnaSayfa ana = new AnaSayfa();
-                    // Ana form kapanınca uygulama tamamen kapansın
-                    ana.FormClosed += (s, a) => Close();
-                    Hide();
-                    ana.Show();
+                    connection.Open();
+                    if (connection.State == ConnectionState.Open)
+                    {
+                        MessageBox.Show("1 saniye sonra yönlendirileceksiniz", "Bağlantı AÇIK",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
                 }
+
+                Thread.Sleep(1000);
+                AnaSayfa ana = new AnaSayfa();
+                this.Hide();
+                ana.ShowDialog();
+                this.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Bağlantı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Hata = " + ex.Message, "Bağlantı Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
     }
